@@ -27,6 +27,7 @@ import { Route as IeltsRouteImport } from './routes/ielts'
 import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CommunityRouteImport } from './routes/community'
+import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CbtCentersRouteImport } from './routes/cbt-centers'
 import { Route as BookmarksRouteImport } from './routes/bookmarks'
 import { Route as BlogRouteImport } from './routes/blog'
@@ -129,6 +130,11 @@ const CommunityRoute = CommunityRouteImport.update({
   path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CbtCentersRoute = CbtCentersRouteImport.update({
   id: '/cbt-centers',
   path: '/cbt-centers',
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRouteWithChildren
   '/bookmarks': typeof BookmarksRoute
   '/cbt-centers': typeof CbtCentersRoute
+  '/chat': typeof ChatRoute
   '/community': typeof CommunityRouteWithChildren
   '/dashboard': typeof DashboardRoute
   '/exams': typeof ExamsRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRouteWithChildren
   '/bookmarks': typeof BookmarksRoute
   '/cbt-centers': typeof CbtCentersRoute
+  '/chat': typeof ChatRoute
   '/community': typeof CommunityRouteWithChildren
   '/dashboard': typeof DashboardRoute
   '/exams': typeof ExamsRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRouteWithChildren
   '/bookmarks': typeof BookmarksRoute
   '/cbt-centers': typeof CbtCentersRoute
+  '/chat': typeof ChatRoute
   '/community': typeof CommunityRouteWithChildren
   '/dashboard': typeof DashboardRoute
   '/exams': typeof ExamsRoute
@@ -287,6 +296,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/bookmarks'
     | '/cbt-centers'
+    | '/chat'
     | '/community'
     | '/dashboard'
     | '/exams'
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/bookmarks'
     | '/cbt-centers'
+    | '/chat'
     | '/community'
     | '/dashboard'
     | '/exams'
@@ -349,6 +360,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/bookmarks'
     | '/cbt-centers'
+    | '/chat'
     | '/community'
     | '/dashboard'
     | '/exams'
@@ -381,6 +393,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRouteWithChildren
   BookmarksRoute: typeof BookmarksRoute
   CbtCentersRoute: typeof CbtCentersRoute
+  ChatRoute: typeof ChatRoute
   CommunityRoute: typeof CommunityRouteWithChildren
   DashboardRoute: typeof DashboardRoute
   ExamsRoute: typeof ExamsRoute
@@ -530,6 +543,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cbt-centers': {
       id: '/cbt-centers'
       path: '/cbt-centers'
@@ -653,6 +673,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRouteWithChildren,
   BookmarksRoute: BookmarksRoute,
   CbtCentersRoute: CbtCentersRoute,
+  ChatRoute: ChatRoute,
   CommunityRoute: CommunityRouteWithChildren,
   DashboardRoute: DashboardRoute,
   ExamsRoute: ExamsRoute,

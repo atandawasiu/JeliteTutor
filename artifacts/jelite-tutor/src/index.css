@@ -5,6 +5,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Large-screen breakpoint for TV-class displays. */
+@theme {
+  --breakpoint-3xl: 120rem;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -234,6 +239,19 @@
   .dark input::placeholder,
   .dark textarea::placeholder {
     color: var(--color-muted-foreground);
+  }
+}
+
+/* TV-class displays: scale rem-based type and spacing so the layout stays legible from the sofa. */
+@media (min-width: 1920px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+@media (min-width: 2400px) {
+  html {
+    font-size: 125%;
   }
 }
 
