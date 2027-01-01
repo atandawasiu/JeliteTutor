@@ -15,7 +15,7 @@ import { isNavItemActive, primaryNav } from "@/config/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { cn } from "@/lib/utils";
-import jeliteTutorLogo from "@/assets/jelite-tutor-logo.png";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 type MobileNavProps = {
   open: boolean;
@@ -148,15 +148,8 @@ export function MobileNav({ open, focusSearch, onClose }: MobileNavProps) {
             className="fixed inset-y-0 right-0 z-[70] flex h-[100dvh] w-[min(100vw,24rem)] flex-col border-l border-border bg-background shadow-2xl outline-none xl:hidden"
           >
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-              <Link to="/" onClick={onClose} className="flex min-w-0 items-center gap-2">
-                <img
-                  src={settings.logo_url || jeliteTutorLogo}
-                  alt={settings.brand_name}
-                  className="size-9 shrink-0 rounded-lg object-contain"
-                />
-                <span className="truncate font-display text-lg font-bold text-foreground">
-                  {settings.brand_name}
-                </span>
+              <Link to="/" onClick={onClose} className="flex min-w-0 items-center">
+                <BrandLogo src={settings.logo_url} alt={settings.brand_name} className="h-7" />
               </Link>
               <Button variant="ghost" size="icon" aria-label="Close menu" onClick={onClose}>
                 <X className="size-5" aria-hidden="true" />

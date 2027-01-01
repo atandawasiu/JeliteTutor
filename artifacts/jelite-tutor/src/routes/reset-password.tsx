@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import jeliteTutorLogo from "@/assets/jelite-tutor-logo.png";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export const Route = createFileRoute("/reset-password")({ component: ResetPasswordPage });
 
@@ -43,9 +43,8 @@ function ResetPasswordPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-10">
       <section className="w-full max-w-md rounded-3xl border bg-card p-7 shadow-sm sm:p-9">
-        <Link to="/" className="mb-8 flex items-center justify-center gap-3">
-          <img src={jeliteTutorLogo} alt="Jelite Tutor" className="h-11 w-11 rounded-xl" />
-          <span className="font-display text-2xl font-bold">Jelite Tutor</span>
+        <Link to="/" className="mb-8 flex items-center justify-center">
+          <BrandLogo className="h-8" />
         </Link>
         <div className="mb-7 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Lock className="h-5 w-5" /></div>

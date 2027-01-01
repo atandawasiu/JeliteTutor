@@ -1,0 +1,30 @@
+{
+  "name": "Jelite Tutor",
+  "short_name": "Jelite Tutor",
+  "description": "Practise JAMB, Post-UTME, WAEC, NECO and NABTEB past questions with answers, AI explanations and timed CBT mocks.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7faf8",
+  "theme_color": "#0d5c41",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

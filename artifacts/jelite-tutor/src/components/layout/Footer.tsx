@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { toast } from "sonner";
-import jeliteTutorLogo from "@/assets/jelite-tutor-logo.png";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 type FooterColumn = {
   title: string;
@@ -103,13 +103,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           <div>
-            <Link to="/" className="flex w-fit items-center gap-2">
-              <img
-                src={settings.logo_url || jeliteTutorLogo}
-                alt={settings.brand_name}
-                className="size-9 rounded-lg object-contain"
-              />
-              <span className="font-display text-xl font-bold text-foreground">{settings.brand_name}</span>
+            <Link to="/" className="flex w-fit items-center">
+              <BrandLogo src={settings.logo_url} alt={settings.brand_name} className="h-7 sm:h-8" />
             </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
               {settings.footer_about}

@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import jeliteTutorLogo from "@/assets/jelite-tutor-logo.png";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -84,9 +84,8 @@ function LoginPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-white/[0.02]" />
 
         <div className="relative">
-          <Link to="/" className="flex items-center gap-3">
-            <img src={jeliteTutorLogo} alt="Jelite Tutor" className="h-10 w-10 rounded-xl" />
-            <span className="font-display text-2xl font-bold">Jelite Tutor</span>
+          <Link to="/" className="flex items-center">
+            <BrandLogo className="h-8 invert" />
           </Link>
         </div>
 
@@ -135,9 +134,8 @@ function LoginPage() {
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 bg-background">
         <div className="w-full max-w-md">
           {/* Mobile logo */}
-          <Link to="/" className="flex items-center justify-center gap-2 mb-8 lg:hidden">
-            <img src={jeliteTutorLogo} alt="Jelite Tutor" className="h-9 w-9 rounded-lg" />
-            <span className="font-display text-xl font-bold">Jelite Tutor</span>
+          <Link to="/" className="mb-8 flex items-center justify-center lg:hidden">
+            <BrandLogo className="h-7" />
           </Link>
 
           {forgotMode ? (

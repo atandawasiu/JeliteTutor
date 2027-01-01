@@ -17,6 +17,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DesktopNav } from "@/components/layout/DesktopNav";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +25,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import jeliteTutorLogo from "@/assets/jelite-tutor-logo.png";
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -83,15 +83,8 @@ export function Header() {
       ) : null}
 
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8 3xl:h-20">
-        <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={`${settings.brand_name} home`}>
-          <img
-            src={settings.logo_url || jeliteTutorLogo}
-            alt=""
-            className="size-9 rounded-lg object-contain 3xl:size-11"
-          />
-          <span className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
-            {settings.brand_name}
-          </span>
+        <Link to="/" className="flex shrink-0 items-center" aria-label={`${settings.brand_name} home`}>
+          <BrandLogo src={settings.logo_url} alt="" className="h-6 sm:h-7 lg:h-8 3xl:h-9" />
         </Link>
 
         <DesktopNav className="hidden flex-1 justify-center xl:flex" />
