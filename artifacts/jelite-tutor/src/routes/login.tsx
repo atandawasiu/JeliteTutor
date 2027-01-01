@@ -1,261 +1,265 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, Lock, ArrowRight, Loader2, Eye, EyeOff, BookOpen, Users, FileText, Shield } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { BrandLogo } from "@/components/layout/BrandLogo";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthHeading } from "@/components/auth/AuthHeading";
+import { AuthField } from "@/components/auth/AuthField";
+import { PasswordField } from "@/components/auth/PasswordField";
+import { AuthAlert } from "@/components/auth/AuthAlert";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { authErrorMessage } from "@/components/auth/authErrorMessage";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
-const STATS = [
-  { icon: Users, value: "100K+", label: "Active Students" },
-  { icon: FileText, value: "500K+", label: "Practice Questions" },
-  { icon: BookOpen, value: "12+", label: "Exams Covered" },
-];
+type LoginErrors = { identifier?: string; password?: string };
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [forgotMode, setForgotMode] = useState(false);
-  const [resetEmail, setResetEmail] = useState("");
-  const [resetting, setResetting] = useState(false);
+  const navigate = useNavigate();
   const { signIn, signInWithGoogle } = useAuth();
 
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<LoginErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetError, setResetError] = useState<string | undefined>(undefined);
+  const [resetting, setResetting] = useState(false);
+
   const handleGoogleSignIn = async () => {
-    setLoading(true);
+    setFormError(null);
+    setGoogleBusy(true);
     const { error } = await signInWithGoogle();
     if (error) {
-      setLoading(false);
-      toast.error(error.message);
+      setGoogleBusy(false);
+      setFormError(authErrorMessage(error));
     }
   };
-  const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const { error } = await signIn(email, password);
-    if (error) {
-      setLoading(false);
-      toast.error(error.message.includes("Invalid") ? "Incorrect email or password. Please try again." : error.message);
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setFormError(null);
+
+    const value = identifier.trim();
+    const next: LoginErrors = {};
+    if (!value) next.identifier = "Enter your username or email.";
+    else if (!value.includes("@")) next.identifier = "Log in with the email address linked to your username.";
+    if (!password) next.password = "Enter your password.";
+    setErrors(next);
+
+    if (next.identifier || next.password) {
+      document.getElementById(next.identifier ? "identifier" : "password")?.focus();
       return;
     }
+
+    setSubmitting(true);
+    const { error } = await signIn(value, password);
+    if (error) {
+      setSubmitting(false);
+      setFormError(authErrorMessage(error));
+      document.getElementById("password")?.focus();
+      return;
+    }
+
     const { data: { user } } = await supabase.auth.getUser();
     let isAdmin = false;
     let isOnboarded = false;
     if (user) {
-      const { data: account } = await supabase.from("profiles").select("onboarded").eq("id", user.id).maybeSingle();
+      const { data: account } = await supabase
+        .from("profiles")
+        .select("onboarded")
+        .eq("id", user.id)
+        .maybeSingle();
       isAdmin = user.app_metadata?.role === "admin";
       isOnboarded = account?.onboarded ?? false;
     }
-    setLoading(false);
+    setSubmitting(false);
     toast.success(isAdmin ? "Welcome back, Admin!" : "Welcome back!");
     navigate({ to: isAdmin ? "/admin" : isOnboarded ? "/dashboard" : "/welcome" });
   };
 
-  const handlePasswordReset = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!resetEmail.trim()) { toast.error("Enter your email address"); return; }
+  const handleReset = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setFormError(null);
+    const mail = resetEmail.trim();
+    if (!EMAIL_PATTERN.test(mail)) {
+      setResetError("Enter a valid email address.");
+      document.getElementById("reset-email")?.focus();
+      return;
+    }
+    setResetError(undefined);
     setResetting(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.trim(), {
+    const { error } = await supabase.auth.resetPasswordForEmail(mail, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setResetting(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Check your inbox for a password reset link!");
+    if (error) {
+      setFormError(authErrorMessage(error));
+      return;
+    }
+    toast.success("Check your inbox for a password reset link.");
     setForgotMode(false);
+    setResetEmail("");
   };
 
   return (
-    <div className="flex min-h-screen">
-      {/* Left panel — branding */}
-      <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] flex-col justify-between bg-gradient-to-br from-[#0a3d2e] via-[#0d5c41] to-[#1a7a55] p-10 text-white relative overflow-hidden">
-        {/* Background decoration */}
-        <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-white/5" />
-        <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-white/5" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-white/[0.02]" />
+    <AuthShell>
+      {forgotMode ? (
+        <>
+          <AuthHeading
+            title="Forgot Password?"
+            subtitle="Enter your email and we'll send you a link to reset your password."
+          />
 
-        <div className="relative">
-          <Link to="/" className="flex items-center">
-            <BrandLogo className="h-8 invert" />
-          </Link>
-        </div>
+          <form onSubmit={handleReset} noValidate className="mt-7 space-y-5">
+            {formError ? <AuthAlert message={formError} /> : null}
 
-        <div className="relative space-y-8">
-          <div>
-            <h1 className="font-display text-4xl font-bold leading-tight xl:text-5xl">
-              Your Path to <br />
-              <span className="text-green-300">Exam Success</span>
-            </h1>
-            <p className="mt-4 text-lg text-white/70">
-              Africa's leading platform for JAMB, WAEC, NECO, IELTS, SAT and 12+ exams. Practice smarter, score higher.
-            </p>
-          </div>
+            <AuthField
+              id="reset-email"
+              label="Email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="Enter Your Email"
+              value={resetEmail}
+              error={resetError}
+              onChange={(event) => {
+                setResetEmail(event.target.value);
+                if (resetError) setResetError(undefined);
+              }}
+            />
 
-          <div className="grid grid-cols-3 gap-4">
-            {STATS.map(s => (
-              <div key={s.label} className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
-                <s.icon className="h-5 w-5 text-green-300 mb-2" />
-                <p className="font-display text-2xl font-bold">{s.value}</p>
-                <p className="text-xs text-white/60 mt-0.5">{s.label}</p>
-              </div>
-            ))}
-          </div>
+            <Button
+              type="submit"
+              disabled={resetting}
+              className="h-12 w-full rounded-full text-base font-semibold"
+            >
+              {resetting ? (
+                <>
+                  <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                  <span className="sr-only">Sending reset link</span>
+                </>
+              ) : (
+                "Send Reset Link"
+              )}
+            </Button>
 
-          <div className="space-y-3">
-            {[
-              "AI-powered explanations for every question",
-              "Timed mock exams that simulate real conditions",
-              "Track your progress and weak areas",
-              "Community support from fellow students",
-            ].map(feat => (
-              <div key={feat} className="flex items-center gap-3 text-white/80">
-                <div className="h-1.5 w-1.5 rounded-full bg-green-400 shrink-0" />
-                <span className="text-sm">{feat}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                setForgotMode(false);
+                setFormError(null);
+                setResetError(undefined);
+              }}
+              className="mx-auto block text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Back to Login
+            </button>
+          </form>
+        </>
+      ) : (
+        <>
+          <AuthHeading title="Welcome back" subtitle="Login to your account" />
 
-        <div className="relative">
-          <p className="text-xs text-white/40">© {new Date().getFullYear()} Jelite Tutor. All rights reserved.</p>
-        </div>
-      </div>
+          <div className="mt-7 space-y-5">
+            <GoogleSignInButton
+              onClick={handleGoogleSignIn}
+              busy={googleBusy}
+              disabled={submitting}
+            />
 
-      {/* Right panel — form */}
-      <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 bg-background">
-        <div className="w-full max-w-md">
-          {/* Mobile logo */}
-          <Link to="/" className="mb-8 flex items-center justify-center lg:hidden">
-            <BrandLogo className="h-7" />
-          </Link>
+            <p className="text-center text-base font-medium text-foreground/80">OR</p>
 
-          {forgotMode ? (
-            <>
-              <div className="mb-8">
-                <h2 className="font-display text-2xl font-bold">Reset your password</h2>
-                <p className="mt-2 text-sm text-muted-foreground">We'll send a reset link to your email address.</p>
-              </div>
-              <form onSubmit={handlePasswordReset} className="space-y-4">
-                <div>
-                  <Label htmlFor="reset-email">Email Address</Label>
-                  <div className="relative mt-1.5">
-                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input id="reset-email" type="email" required placeholder="you@example.com" value={resetEmail} onChange={e => setResetEmail(e.target.value)} className="pl-10 h-11" />
-                  </div>
-                </div>
-                <Button type="submit" disabled={resetting} className="w-full h-11 bg-gradient-hero text-white shadow-hero">
-                  {resetting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send Reset Link"}
-                </Button>
-                <button type="button" onClick={() => setForgotMode(false)} className="w-full text-center text-sm text-muted-foreground hover:text-primary">
-                  Back to sign in
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <div className="mb-8">
-                <h2 className="font-display text-2xl font-bold">Welcome back</h2>
-                <p className="mt-2 text-sm text-muted-foreground">Sign in to continue your exam preparation journey</p>
-              </div>
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              {formError ? <AuthAlert message={formError} /> : null}
 
-              <Button type="button" variant="outline" onClick={handleGoogleSignIn} disabled={loading} className="h-11 w-full gap-2">
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="font-semibold text-[#4285F4]">G</span>}
-                Continue with Google
-              </Button>
+              <AuthField
+                id="identifier"
+                label="Username or Email"
+                type="text"
+                autoComplete="username"
+                placeholder="Username or Email"
+                value={identifier}
+                error={errors.identifier}
+                onChange={(event) => {
+                  setIdentifier(event.target.value);
+                  if (errors.identifier) setErrors((current) => ({ ...current, identifier: undefined }));
+                }}
+              />
 
-              <div className="my-5 flex items-center gap-3">
-                <div className="h-px flex-1 bg-border" />
-                <span className="text-xs text-muted-foreground">or use email</span>
-                <div className="h-px flex-1 bg-border" />
-              </div>
+              <PasswordField
+                id="password"
+                label="Password"
+                placeholder="********"
+                autoComplete="current-password"
+                value={password}
+                error={errors.password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  if (errors.password) setErrors((current) => ({ ...current, password: undefined }));
+                }}
+              />
 
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div>
-                  <Label htmlFor="email">Email Address</Label>
-                  <div className="relative mt-1.5">
-                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      placeholder="you@example.com"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      className="pl-10 h-11"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="password">Password</Label>
-                    <button type="button" onClick={() => setForgotMode(true)} className="text-xs text-primary hover:underline">
-                      Forgot password?
-                    </button>
-                  </div>
-                  <div className="relative mt-1.5">
-                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      required
-                      autoComplete="current-password"
-                      placeholder="Enter your password"
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      className="pl-10 pr-10 h-11"
-                    />
-                    <button
-                      type="button"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      onClick={() => setShowPassword(s => !s)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full h-11 gap-2 bg-gradient-hero text-white shadow-hero hover:opacity-90 text-base font-semibold"
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotMode(true);
+                    setFormError(null);
+                  }}
+                  className="text-[15px] font-medium text-primary underline-offset-4 hover:underline"
                 >
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Sign In <ArrowRight className="h-4 w-4" /></>}
-                </Button>
-              </form>
-
-              <div className="mt-4 flex items-center gap-3">
-                <div className="h-px flex-1 bg-border" />
-                <span className="text-xs text-muted-foreground">secure login</span>
-                <div className="h-px flex-1 bg-border" />
+                  Forgot Password?
+                </button>
               </div>
 
-              <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Shield className="h-3.5 w-3.5" />
-                <span>Your data is encrypted and protected</span>
-              </div>
+              <Button
+                type="submit"
+                disabled={submitting || googleBusy}
+                className="h-12 w-full rounded-full text-base font-semibold"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                    <span className="sr-only">Logging in</span>
+                  </>
+                ) : (
+                  "Login"
+                )}
+              </Button>
+            </form>
 
-              <p className="mt-8 text-center text-sm text-muted-foreground">
-                Don't have an account?{" "}
-                <Link to="/signup" className="font-semibold text-primary hover:underline">
-                  Create one free
-                </Link>
-              </p>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+            <p className="pt-1 text-center text-[15px] text-muted-foreground">
+              New here?{" "}
+              <Link
+                to="/signup"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Create Account
+              </Link>
+            </p>
+
+            <Button
+              asChild
+              variant="outline"
+              className="mx-auto flex h-12 w-3/5 min-w-48 rounded-full border-border bg-background text-base font-semibold text-primary shadow-none hover:bg-secondary hover:text-primary"
+            >
+              <Link to="/">Continue as a Guest</Link>
+            </Button>
+          </div>
+        </>
+      )}
+    </AuthShell>
   );
 }

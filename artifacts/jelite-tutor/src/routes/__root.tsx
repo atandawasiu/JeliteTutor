@@ -51,16 +51,19 @@ export const Route = createRootRoute({
 function RootComponent() {
   const location = useLocation();
   const isCBT = location.pathname.startsWith("/cbt/");
+  // The login and create-account pages are a focused, self-contained frame.
+  const isAuthPage = location.pathname === "/login" || location.pathname === "/signup";
+  const showChrome = !isCBT && !isAuthPage;
 
   return (
     <ThemeProvider>
       <AuthProvider>
-        {!isCBT && <SiteAnnouncementBanner />}
-        {!isCBT && <Header />}
+        {showChrome && <SiteAnnouncementBanner />}
+        {showChrome && <Header />}
         <main className="page-shell">
           <Outlet />
         </main>
-        {!isCBT && <Footer />}
+        {showChrome && <Footer />}
         <Toaster />
       </AuthProvider>
     </ThemeProvider>
