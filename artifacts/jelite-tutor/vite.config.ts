@@ -48,6 +48,9 @@ export default defineConfig(({ mode }) => {
       dedupe: ["react", "react-dom"],
     },
     root: path.resolve(import.meta.dirname),
+    optimizeDeps: {
+      include: ["embla-carousel-react", "embla-carousel-autoplay"],
+    },
     define: {
       "import.meta.env.NEXT_PUBLIC_SUPABASE_URL": JSON.stringify(supabaseUrl),
       "import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY": JSON.stringify(supabaseAnonKey),
