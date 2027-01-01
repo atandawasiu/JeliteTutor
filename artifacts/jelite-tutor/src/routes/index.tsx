@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { HeroSection } from "@/components/landing/HeroSection";
-import { PartnersMarquee } from "@/components/landing/PartnersMarquee";
-import { ExamCategories } from "@/components/landing/ExamCategories";
-import { FeaturesSection } from "@/components/landing/FeaturesSection";
-import { TestimonialsCarousel } from "@/components/landing/TestimonialsCarousel";
+import { LandingHero } from "@/components/landing/LandingHero";
+import { StatPillars } from "@/components/landing/StatPillars";
+import { EverythingSection } from "@/components/landing/EverythingSection";
+import { RevisionFeatures } from "@/components/landing/RevisionFeatures";
+import { AiLearningSection } from "@/components/landing/AiLearningSection";
+import { ExamPrepSection } from "@/components/landing/ExamPrepSection";
+import { StudyToolsSection } from "@/components/landing/StudyToolsSection";
+import { StayConnectedSection } from "@/components/landing/StayConnectedSection";
+import { DeviceChoiceSection } from "@/components/landing/DeviceChoiceSection";
 import { HomeCMSSection } from "@/components/landing/HomeCMSSection";
-import { CTASection } from "@/components/landing/CTASection";
+import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -14,13 +18,17 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="min-h-screen">
-      <HeroSection />
-      <PartnersMarquee />
-      <ExamCategories />
-      <FeaturesSection />
+      <LandingHero />
+      <StatPillars />
+      <EverythingSection />
+      <RevisionFeatures />
+      <AiLearningSection />
+      <ExamPrepSection />
+      <StudyToolsSection />
+      <StayConnectedSection />
+      <DeviceChoiceSection />
       <HomeCMSSection />
-      <TestimonialsCarousel />
-      <CTASection />
+      <FinalCtaSection />
     </div>
   );
 }
