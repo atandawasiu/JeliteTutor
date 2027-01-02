@@ -21,25 +21,29 @@ type Notification = {
 export function NotificationBell() {
   const { user } = useAuth();
   const [items, setItems] = useState<Notification[]>([]);
+  const [open, setOpen] = useState(false);
+  const userId = user?.id;
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     const load = async () => {
       const { data } = await supabase
         .from("notifications")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .order("created_at", { ascending: false })
         .limit(15);
       setItems((data ?? []) as Notification[]);
     };
     load();
 
+    // Unique topic per subscription: removeChannel is async, so re-subscribing on the same topic
+    // can find the previous channel still closing and throw when adding callbacks.
     const channel = supabase
-      .channel(`notif_${user.id}`)
+      .channel(`notif_${userId}_${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
+        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
         () => load(),
       )
       .subscribe();
@@ -47,7 +51,7 @@ export function NotificationBell() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [userId]);
 
   const unread = items.filter((i) => !i.read).length;
 
@@ -61,7 +65,7 @@ export function NotificationBell() {
   if (!user) return null;
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="Notifications" className="relative">
           <Bell className="h-4.5 w-4.5" />
@@ -99,6 +103,15 @@ export function NotificationBell() {
               return <div key={n.id}>{inner}</div>;
             })
           )}
+        </div>
+        <div className="border-t border-border p-2">
+          <Link
+            to="/notifications"
+            onClick={() => setOpen(false)}
+            className="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold text-primary hover:bg-secondary"
+          >
+            View all notifications
+          </Link>
         </div>
       </PopoverContent>
     </Popover>

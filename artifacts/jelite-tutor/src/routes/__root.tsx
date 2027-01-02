@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SiteAnnouncementBanner } from "@/components/SiteAnnouncementBanner";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
+import { MemberMenuProvider } from "@/components/member/MemberMenuContext";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -51,20 +52,26 @@ export const Route = createRootRoute({
 function RootComponent() {
   const location = useLocation();
   const isCBT = location.pathname.startsWith("/cbt/");
-  // The login and create-account pages are a focused, self-contained frame.
-  const isAuthPage = location.pathname === "/login" || location.pathname === "/signup";
-  const showChrome = !isCBT && !isAuthPage;
+  // The admin console and the auth pages are focused, self-contained frames.
+  const isAuthPage =
+    location.pathname === "/login" ||
+    location.pathname === "/signup" ||
+    location.pathname === "/auth/callback";
+  const isAdminArea = location.pathname.startsWith("/admin");
+  const showChrome = !isCBT && !isAuthPage && !isAdminArea;
 
   return (
     <ThemeProvider>
       <AuthProvider>
-        {showChrome && <SiteAnnouncementBanner />}
-        {showChrome && <Header />}
-        <main className="page-shell">
-          <Outlet />
-        </main>
-        {showChrome && <Footer />}
-        <Toaster />
+        <MemberMenuProvider>
+          {showChrome && <SiteAnnouncementBanner />}
+          {showChrome && <Header />}
+          <main className="page-shell">
+            <Outlet />
+          </main>
+          {showChrome && <Footer />}
+          <Toaster />
+        </MemberMenuProvider>
       </AuthProvider>
     </ThemeProvider>
   );

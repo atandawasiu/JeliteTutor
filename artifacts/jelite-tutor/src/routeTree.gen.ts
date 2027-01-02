@@ -21,6 +21,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as PortalRouteImport } from './routes/portal'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as IeltsRouteImport } from './routes/ielts'
@@ -39,6 +40,7 @@ import { Route as PortalAgentRouteImport } from './routes/portal.agent'
 import { Route as CommunityThreadIdRouteImport } from './routes/community.$threadId'
 import { Route as CbtSubjectIdRouteImport } from './routes/cbt.$subjectId'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
@@ -98,6 +100,11 @@ const PracticeRoute = PracticeRouteImport.update({
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -190,6 +197,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BlogRoute,
 } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -204,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/ielts': typeof IeltsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/portal': typeof PortalRouteWithChildren
   '/practice': typeof PracticeRoute
   '/pricing': typeof PricingRoute
@@ -216,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/welcome': typeof WelcomeRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cbt/$subjectId': typeof CbtSubjectIdRoute
   '/community/$threadId': typeof CommunityThreadIdRoute
@@ -236,6 +250,7 @@ export interface FileRoutesByTo {
   '/ielts': typeof IeltsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/portal': typeof PortalRouteWithChildren
   '/practice': typeof PracticeRoute
   '/pricing': typeof PricingRoute
@@ -248,6 +263,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/welcome': typeof WelcomeRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cbt/$subjectId': typeof CbtSubjectIdRoute
   '/community/$threadId': typeof CommunityThreadIdRoute
@@ -269,6 +285,7 @@ export interface FileRoutesById {
   '/ielts': typeof IeltsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/portal': typeof PortalRouteWithChildren
   '/practice': typeof PracticeRoute
   '/pricing': typeof PricingRoute
@@ -281,6 +298,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/welcome': typeof WelcomeRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cbt/$subjectId': typeof CbtSubjectIdRoute
   '/community/$threadId': typeof CommunityThreadIdRoute
@@ -303,6 +321,7 @@ export interface FileRouteTypes {
     | '/ielts'
     | '/leaderboard'
     | '/login'
+    | '/notifications'
     | '/portal'
     | '/practice'
     | '/pricing'
@@ -315,6 +334,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/welcome'
+    | '/auth/callback'
     | '/blog/$slug'
     | '/cbt/$subjectId'
     | '/community/$threadId'
@@ -335,6 +355,7 @@ export interface FileRouteTypes {
     | '/ielts'
     | '/leaderboard'
     | '/login'
+    | '/notifications'
     | '/portal'
     | '/practice'
     | '/pricing'
@@ -347,6 +368,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/welcome'
+    | '/auth/callback'
     | '/blog/$slug'
     | '/cbt/$subjectId'
     | '/community/$threadId'
@@ -367,6 +389,7 @@ export interface FileRouteTypes {
     | '/ielts'
     | '/leaderboard'
     | '/login'
+    | '/notifications'
     | '/portal'
     | '/practice'
     | '/pricing'
@@ -379,6 +402,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/welcome'
+    | '/auth/callback'
     | '/blog/$slug'
     | '/cbt/$subjectId'
     | '/community/$threadId'
@@ -400,6 +424,7 @@ export interface RootRouteChildren {
   IeltsRoute: typeof IeltsRoute
   LeaderboardRoute: typeof LeaderboardRoute
   LoginRoute: typeof LoginRoute
+  NotificationsRoute: typeof NotificationsRoute
   PortalRoute: typeof PortalRouteWithChildren
   PracticeRoute: typeof PracticeRoute
   PricingRoute: typeof PricingRoute
@@ -412,6 +437,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
   WelcomeRoute: typeof WelcomeRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   CbtSubjectIdRoute: typeof CbtSubjectIdRoute
 }
 
@@ -499,6 +525,13 @@ declare module '@tanstack/react-router' {
       path: '/portal'
       fullPath: '/portal'
       preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -627,6 +660,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof BlogRoute
     }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -680,6 +720,7 @@ const rootRouteChildren: RootRouteChildren = {
   IeltsRoute: IeltsRoute,
   LeaderboardRoute: LeaderboardRoute,
   LoginRoute: LoginRoute,
+  NotificationsRoute: NotificationsRoute,
   PortalRoute: PortalRouteWithChildren,
   PracticeRoute: PracticeRoute,
   PricingRoute: PricingRoute,
@@ -692,6 +733,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
   WelcomeRoute: WelcomeRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   CbtSubjectIdRoute: CbtSubjectIdRoute,
 }
 export const routeTree = rootRouteImport

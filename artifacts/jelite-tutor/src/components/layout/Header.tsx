@@ -1,16 +1,17 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
 import {
   Award,
+  Bell,
   LayoutDashboard,
   LogOut,
   Menu,
+  Plus,
   Search,
   Shield,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -18,6 +19,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { DesktopNav } from "@/components/layout/DesktopNav";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { SearchOverlay } from "@/components/member/SearchOverlay";
+import { useMemberMenu } from "@/components/member/MemberMenuContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,34 +31,16 @@ import {
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileFocusSearch, setMobileFocusSearch] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [search, setSearch] = useState("");
   const { user, profile, isAdmin, roles, signOut } = useAuth();
   const { settings } = useSiteSettings();
-  const navigate = useNavigate();
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const { openMenu, openQuickActions } = useMemberMenu();
 
   const isPartner = roles.some(
     (role) => role === "agent" || role === "cbt_centre" || role === "edu_consultant",
   );
 
   const closeMobile = useCallback(() => setMobileOpen(false), []);
-
-  const openMobile = (focusSearch: boolean) => {
-    setMobileFocusSearch(focusSearch);
-    setMobileOpen(true);
-  };
-
-  const submitSearch = (event: React.FormEvent) => {
-    event.preventDefault();
-    const trimmed = search.trim();
-    if (!trimmed) return;
-    navigate({ to: "/exams", search: { q: trimmed } as never });
-    setSearch("");
-    setSearchOpen(false);
-  };
-
   const announcement = settings.header_announcement?.trim();
 
   return (
@@ -90,47 +75,27 @@ export function Header() {
         <DesktopNav className="hidden flex-1 justify-center xl:flex" />
 
         <div className="hidden items-center gap-1 xl:flex">
-          <div className="relative">
-            {searchOpen ? (
-              <form onSubmit={submitSearch} role="search" className="flex items-center">
-                <label htmlFor="header-search" className="sr-only">
-                  Search exams, schools and news
-                </label>
-                <Input
-                  ref={searchInputRef}
-                  id="header-search"
-                  autoFocus
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  onBlur={() => {
-                    if (!search) setSearchOpen(false);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") {
-                      setSearch("");
-                      setSearchOpen(false);
-                    }
-                  }}
-                  placeholder="Search exams, schools, news…"
-                  className="h-9 w-56"
-                />
-              </form>
-            ) : (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setSearchOpen(true)}
-                aria-label="Search exams, schools and news"
-              >
-                <Search className="size-4.5" aria-hidden="true" />
-              </Button>
-            )}
-          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search exams, schools, news and community"
+          >
+            <Search className="size-4.5" aria-hidden="true" />
+          </Button>
 
           <ThemeToggle />
 
           {user ? (
             <>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={openQuickActions}
+                aria-label="Quick actions"
+              >
+                <Plus className="size-5" aria-hidden="true" />
+              </Button>
               <NotificationBell />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -138,15 +103,18 @@ export function Header() {
                     <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                       {(profile?.full_name?.[0] ?? user.email?.[0] ?? "U").toUpperCase()}
                     </span>
-                    <span className="max-w-[120px] truncate">
-                      {profile?.full_name ?? user.email}
-                    </span>
+                    <span className="max-w-[120px] truncate">{profile?.full_name ?? user.email}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard" className="gap-2">
                       <LayoutDashboard className="size-4" aria-hidden="true" /> Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/notifications" className="gap-2">
+                      <Bell className="size-4" aria-hidden="true" /> Notifications
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
@@ -191,25 +159,34 @@ export function Header() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Search exams, schools and news"
-            onClick={() => openMobile(true)}
+            aria-label="Search exams, schools, news and community"
+            onClick={() => setSearchOpen(true)}
           >
             <Search className="size-5" aria-hidden="true" />
           </Button>
+          {user ? (
+            <>
+              <Button variant="ghost" size="icon" aria-label="Quick actions" onClick={openQuickActions}>
+                <Plus className="size-5" aria-hidden="true" />
+              </Button>
+              <NotificationBell />
+            </>
+          ) : null}
           <ThemeToggle />
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Open menu"
-            aria-expanded={mobileOpen}
-            onClick={() => openMobile(false)}
+            aria-label={user ? "Open member menu" : "Open menu"}
+            aria-haspopup="dialog"
+            onClick={() => (user ? openMenu() : setMobileOpen(true))}
           >
             <Menu className="size-5" aria-hidden="true" />
           </Button>
         </div>
       </div>
 
-      <MobileNav open={mobileOpen} focusSearch={mobileFocusSearch} onClose={closeMobile} />
+      {!user ? <MobileNav open={mobileOpen} focusSearch={false} onClose={closeMobile} /> : null}
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
 }

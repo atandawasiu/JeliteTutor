@@ -20,7 +20,13 @@ const TYPE_LABELS: Record<string, string> = {
 };
 const OWN_LABELS: Record<string, string> = { federal: "Federal", state: "State", private: "Private", other: "Other" };
 
+type SchoolsSearch = { q?: string };
+
 export const Route = createFileRoute("/schools")({
+  validateSearch: (search: Record<string, unknown>): SchoolsSearch => {
+    const q = typeof search.q === "string" ? search.q.trim().slice(0, 100) : "";
+    return q ? { q } : {};
+  },
   component: SchoolsPage,
 });
 
@@ -30,8 +36,9 @@ function getMapSearchUrl(school: School) {
 }
 
 function SchoolsPage() {
+  const { q } = Route.useSearch();
   const [schools, setSchools] = useState<School[]>([]);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(q ?? "");
   const [type, setType] = useState("all");
   const [ownership, setOwnership] = useState("all");
   const [loading, setLoading] = useState(true);
