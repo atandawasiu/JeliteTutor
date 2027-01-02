@@ -21,6 +21,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as PortalRouteImport } from './routes/portal'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as IeltsRouteImport } from './routes/ielts'
@@ -98,6 +99,11 @@ const PracticeRoute = PracticeRouteImport.update({
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/ielts': typeof IeltsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/portal': typeof PortalRouteWithChildren
   '/practice': typeof PracticeRoute
   '/pricing': typeof PricingRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/ielts': typeof IeltsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/portal': typeof PortalRouteWithChildren
   '/practice': typeof PracticeRoute
   '/pricing': typeof PricingRoute
@@ -269,6 +277,7 @@ export interface FileRoutesById {
   '/ielts': typeof IeltsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/portal': typeof PortalRouteWithChildren
   '/practice': typeof PracticeRoute
   '/pricing': typeof PricingRoute
@@ -303,6 +312,7 @@ export interface FileRouteTypes {
     | '/ielts'
     | '/leaderboard'
     | '/login'
+    | '/notifications'
     | '/portal'
     | '/practice'
     | '/pricing'
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/ielts'
     | '/leaderboard'
     | '/login'
+    | '/notifications'
     | '/portal'
     | '/practice'
     | '/pricing'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/ielts'
     | '/leaderboard'
     | '/login'
+    | '/notifications'
     | '/portal'
     | '/practice'
     | '/pricing'
@@ -400,6 +412,7 @@ export interface RootRouteChildren {
   IeltsRoute: typeof IeltsRoute
   LeaderboardRoute: typeof LeaderboardRoute
   LoginRoute: typeof LoginRoute
+  NotificationsRoute: typeof NotificationsRoute
   PortalRoute: typeof PortalRouteWithChildren
   PracticeRoute: typeof PracticeRoute
   PricingRoute: typeof PricingRoute
@@ -499,6 +512,13 @@ declare module '@tanstack/react-router' {
       path: '/portal'
       fullPath: '/portal'
       preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -680,6 +700,7 @@ const rootRouteChildren: RootRouteChildren = {
   IeltsRoute: IeltsRoute,
   LeaderboardRoute: LeaderboardRoute,
   LoginRoute: LoginRoute,
+  NotificationsRoute: NotificationsRoute,
   PortalRoute: PortalRouteWithChildren,
   PracticeRoute: PracticeRoute,
   PricingRoute: PricingRoute,

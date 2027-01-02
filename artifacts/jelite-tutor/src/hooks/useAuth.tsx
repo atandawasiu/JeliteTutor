@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 
-type Profile = { id: string; full_name: string | null; email: string | null; plan: "free" | "premium"; avatar_url: string | null; onboarded: boolean };
+type Profile = { id: string; full_name: string | null; email: string | null; plan: "free" | "premium"; avatar_url: string | null; onboarded: boolean; student_code: string | null };
 type Role = "admin" | "contributor" | "student" | "agent" | "cbt_centre" | "edu_consultant";
 
 type AuthContextType = {

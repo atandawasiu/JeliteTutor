@@ -147,7 +147,8 @@
   --success: oklch(0.72 0.18 150);
   --success-foreground: oklch(0.12 0.03 230);
   --warning: oklch(0.80 0.15 80);
-  --warning-foreground: oklch(0.18 0.04 230);
+  /* Light amber so warning text stays legible on amber-tinted surfaces in dark mode */
+  --warning-foreground: oklch(0.87 0.12 82);
   --hero-gradient-from: oklch(0.18 0.04 240);
   --hero-gradient-via: oklch(0.30 0.10 200);
   --hero-gradient-to: oklch(0.48 0.18 150);

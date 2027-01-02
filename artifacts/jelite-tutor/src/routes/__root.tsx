@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SiteAnnouncementBanner } from "@/components/SiteAnnouncementBanner";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
+import { MemberMenuProvider } from "@/components/member/MemberMenuContext";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -58,13 +59,15 @@ function RootComponent() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        {showChrome && <SiteAnnouncementBanner />}
-        {showChrome && <Header />}
-        <main className="page-shell">
-          <Outlet />
-        </main>
-        {showChrome && <Footer />}
-        <Toaster />
+        <MemberMenuProvider>
+          {showChrome && <SiteAnnouncementBanner />}
+          {showChrome && <Header />}
+          <main className="page-shell">
+            <Outlet />
+          </main>
+          {showChrome && <Footer />}
+          <Toaster />
+        </MemberMenuProvider>
       </AuthProvider>
     </ThemeProvider>
   );
