@@ -52,9 +52,13 @@ export const Route = createRootRoute({
 function RootComponent() {
   const location = useLocation();
   const isCBT = location.pathname.startsWith("/cbt/");
-  // The login and create-account pages are a focused, self-contained frame.
-  const isAuthPage = location.pathname === "/login" || location.pathname === "/signup";
-  const showChrome = !isCBT && !isAuthPage;
+  // The admin console and the auth pages are focused, self-contained frames.
+  const isAuthPage =
+    location.pathname === "/login" ||
+    location.pathname === "/signup" ||
+    location.pathname === "/auth/callback";
+  const isAdminArea = location.pathname.startsWith("/admin");
+  const showChrome = !isCBT && !isAuthPage && !isAdminArea;
 
   return (
     <ThemeProvider>

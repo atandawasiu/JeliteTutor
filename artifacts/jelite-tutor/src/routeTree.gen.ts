@@ -40,6 +40,7 @@ import { Route as PortalAgentRouteImport } from './routes/portal.agent'
 import { Route as CommunityThreadIdRouteImport } from './routes/community.$threadId'
 import { Route as CbtSubjectIdRouteImport } from './routes/cbt.$subjectId'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
@@ -196,6 +197,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BlogRoute,
 } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/welcome': typeof WelcomeRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cbt/$subjectId': typeof CbtSubjectIdRoute
   '/community/$threadId': typeof CommunityThreadIdRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/welcome': typeof WelcomeRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cbt/$subjectId': typeof CbtSubjectIdRoute
   '/community/$threadId': typeof CommunityThreadIdRoute
@@ -290,6 +298,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/welcome': typeof WelcomeRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cbt/$subjectId': typeof CbtSubjectIdRoute
   '/community/$threadId': typeof CommunityThreadIdRoute
@@ -325,6 +334,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/welcome'
+    | '/auth/callback'
     | '/blog/$slug'
     | '/cbt/$subjectId'
     | '/community/$threadId'
@@ -358,6 +368,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/welcome'
+    | '/auth/callback'
     | '/blog/$slug'
     | '/cbt/$subjectId'
     | '/community/$threadId'
@@ -391,6 +402,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/welcome'
+    | '/auth/callback'
     | '/blog/$slug'
     | '/cbt/$subjectId'
     | '/community/$threadId'
@@ -425,6 +437,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
   WelcomeRoute: typeof WelcomeRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   CbtSubjectIdRoute: typeof CbtSubjectIdRoute
 }
 
@@ -647,6 +660,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof BlogRoute
     }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -713,6 +733,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
   WelcomeRoute: WelcomeRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   CbtSubjectIdRoute: CbtSubjectIdRoute,
 }
 export const routeTree = rootRouteImport

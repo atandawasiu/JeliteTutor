@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => {
     fileEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
     fileEnv.VITE_SUPABASE_PUBLISHABLE_KEY ||
     "";
+  const supabaseRedirectUrl =
+    process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || fileEnv.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || "";
 
   return {
     base: basePath,
@@ -57,6 +59,7 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabasePublishableKey),
       "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl),
       "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(supabaseAnonKey),
+      "import.meta.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL": JSON.stringify(supabaseRedirectUrl),
     },
     build: {
       outDir: path.resolve(import.meta.dirname, "dist/public"),

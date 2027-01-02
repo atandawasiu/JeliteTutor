@@ -23,7 +23,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { signIn, signInWithGoogle } = useAuth();
+  const { signIn, signInWithGoogle, authNotice } = useAuth();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -76,13 +76,21 @@ function LoginPage() {
     let isAdmin = false;
     let isOnboarded = false;
     if (user) {
-      const { data: account } = await supabase
-        .from("profiles")
-        .select("onboarded")
-        .eq("id", user.id)
-        .maybeSingle();
-      isAdmin = user.app_metadata?.role === "admin";
-      isOnboarded = account?.onboarded ?? false;
+      const [{ data: account }, { data: roleRows }] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", user.id),
+      ]);
+      const accountRow = account as { onboarded?: boolean; account_status?: string | null } | null;
+      if (accountRow?.account_status === "suspended") {
+        await supabase.auth.signOut();
+        setSubmitting(false);
+        setFormError("This account has been suspended. Contact Jelite Tutor support if you believe this is a mistake.");
+        return;
+      }
+      isAdmin =
+        user.app_metadata?.role === "admin" ||
+        (roleRows ?? []).some((row) => (row as { role?: string }).role === "admin");
+      isOnboarded = accountRow?.onboarded ?? false;
     }
     setSubmitting(false);
     toast.success(isAdmin ? "Welcome back, Admin!" : "Welcome back!");
@@ -182,7 +190,7 @@ function LoginPage() {
             <p className="text-center text-base font-medium text-foreground/80">OR</p>
 
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
-              {formError ? <AuthAlert message={formError} /> : null}
+              {formError || authNotice ? <AuthAlert message={formError ?? authNotice ?? ""} /> : null}
 
               <AuthField
                 id="identifier"
